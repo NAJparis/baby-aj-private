@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Baby AJ 🐣</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+body {
+  font-family: -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  background: #f7f7fb;
+  margin: 0;
+  padding: 16px;
+}
+h1, h2 { text-align: center; }
+
+textarea, input {
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+}
+
+button.primary {
+  width: 100%;
+  padding: 14px;
+  margin-top: 10px;
+  font-size: 16px;
+  border-radius: 12px;
+  border: none;
+  background: #6b82ff;
+  color: white;
+}
+
+button.secondary {
+  width: 100%;
+  padding: 10px;
+  margin-top: 8px;
+  font-size: 14px;
+  border-radius: 10px;
+  border: none;
+  background: #aaa;
+  color: white;
+}
+
+button.small {
+  padding: 6px 10px;
+  font-size: 14px;
+}
+
+.card {
+  background: white;
+  border-radius: 16px;
+  padding: 22px 16px;
+  margin-top: 18px;
+  box-shadow: 0 4px 10px rgba(0,0,0,.08);
+}
+
+.name {
+  font-size: 32px;
+  font-weight: 600;
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.heart {
+  background: transparent;
+  border: none;
+  font-size: 42px;
+  cursor: pointer;
+  display: block;
+  margin: 10px auto 16px;
+}
+.heart:active { transform: scale(0.9); opacity: 0.6; }
+
+.hidden { display: none; }
+
+ul { padding-left: 18px; }
+li { margin-bottom: 6px; }
+</style>
+</head>
+
+<body>
+
+<h1>Baby AJ 🐣</h1>
+
+<textarea id="names">
+Agathe
+Alexandra
+Alice
+Alba
+Anne
+Athéna
+Augustine
+Béatrice
+Bianca
+Blanche
+Catherine
+Christiane
+Christine
+Clara
+Colette
+Cybèle
+Diane
+Elisabeth
+Ella
+France
+Gabrielle
+Georgia
+Gisèle
+Gloria
+Hélène
+Helena
+Honoré
+Hortense
+Jeanne
+Joséphine
+Josiane
+Lorraine
+Lucie
+Maria
+Marianne
+Maryam
+Michelle
+Mia
+Nicole
+Nora
+Olympe
+Paula
+Pénélope
+Philippine
+Raphaëlle
+Regina
+Rhéa
+Sarah
+Serena
+Sibylle
+Sofia
+Sophie
+Tania
+Thérèse
+Theodora
+Veronica
+Vénus
+Victoria
+Victoire
+Yasmine
+Yasmina
+</textarea>
+
+<button class="primary" id="startBtn">Démarrer</button>
+<button class="secondary" id="restartBtn">🔄 Recommencer</button>
+
+<!-- ADD NAME -->
+<div class="card" id="addNameCard">
+  <h2>➕ Ajouter un prénom</h2>
+  <input id="newName" placeholder="Entrer un prénom">
+  <button class="secondary small" id="addNameBtn">Ajouter</button>
+</div>
+
+<!-- ARENA -->
+<div id="arena" class="hidden">
+  <div class="card">
+    <div id="championName" class="name"></div>
+    <button class="heart" id="chooseChampion">💕</button>
+    <button class="secondary small" id="parkBtn">🅿️ Mettre de côté</button>
+  </div>
+
+  <div class="card">
+    <div id="challengerName" class="name"></div>
+    <button class="heart" id="chooseChallenger">💕</button>
+  </div>
+
+  <button class="secondary" id="toReflection">🌿 Phase de réflexion</button>
+</div>
+
+<!-- REFLECTION -->
+<div id="reflection" class="hidden">
+  <div class="card">
+    <h2>🅿️ Prénoms mis de côté</h2>
+    <ul id="parkedList"></ul>
+  </div>
+
+  <div class="card">
+    <h2>📊 Statistiques</h2>
+    <ul id="statsList"></ul>
+  </div>
+
+  <button class="secondary" id="backArena">🔙 Retour à l’arène</button>
+  <button class="primary" id="startFaceoff">💞 Face‑à‑face</button>
+</div>
+
+<!-- FACE‑À‑FACE -->
+<div id="faceoff" class="hidden">
+  <h2>💞 Face‑à‑face</h2>
+
+  <div class="card">
+    <div id="foA" class="name"></div>
+    <button class="heart" onclick="pickFO(0)">💕</button>
+  </div>
+
+  <div class="card">
+    <div id="foB" class="name"></div>
+    <button class="heart" onclick="pickFO(1)">💕</button>
+  </div>
+
+  <button class="secondary" id="backToReflection">🔙 Retour à la réflexion</button>
+</div>
+
+<!-- WINNER -->
+<div id="winner" class="hidden">
+  <h2>🏆 Prénom choisi</h2>
+  <div id="winnerName" class="name"></div>
+</div>
+
+<script>
+let pool=[], parked=[], stats={}, champion="", challenger="";
+let faceoffPool=[], pair=[];
+
+function rand(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+function clearWinner(){
+  winner.classList.add("hidden");
+  winnerName.textContent = "";
+}
+
+startBtn.onclick=()=>{
+  pool=names.value.split("\n").map(n=>n.trim()).filter(Boolean);
+  stats={}; pool.forEach(n=>stats[n]=0);
+  parked=[];
+  champion=pool.pop();
+  challenger=rand(pool);
+  clearWinner();
+  arena.classList.remove("hidden");
+  renderArena();
+};
+
+restartBtn.onclick=()=>{
+  if(!confirm("Recommencer depuis le début ?")) return;
+  clearWinner();
+  arena.classList.add("hidden");
+  reflection.classList.add("hidden");
+  faceoff.classList.add("hidden");
+};
+
+addNameBtn.onclick=()=>{
+  const n=newName.value.trim();
+  if(!n||pool.includes(n)||parked.includes(n)) return;
+  pool.push(n); stats[n]=0; newName.value="";
+};
+
+chooseChampion.onclick=()=>{
+  stats[champion]++;
+  challenger=rand(pool);
+  renderArena();
+};
+
+chooseChallenger.onclick=()=>{
+  champion=challenger;
+  stats[champion]++;
+  challenger=rand(pool);
+  renderArena();
+};
+
+parkBtn.onclick=()=>{
+  parked.push(champion);
+  pool=pool.filter(n=>n!==champion);
+  champion=rand(pool);
+  challenger=rand(pool);
+  renderArena();
+};
+
+toReflection.onclick=()=>{
+  clearWinner();
+  arena.classList.add("hidden");
+  reflection.classList.remove("hidden");
+  renderReflection();
+};
+
+backArena.onclick=()=>{
+  clearWinner();
+  reflection.classList.add("hidden");
+  arena.classList.remove("hidden");
+  challenger=rand(pool);
+  renderArena();
+};
+
+startFaceoff.onclick=()=>{
+  clearWinner();
+  faceoffPool=[...new Set([...parked,
+    ...Object.entries(stats).sort((a,b)=>b[1]-a[1]).slice(0,3).map(e=>e[0])
+  ])];
+  reflection.classList.add("hidden");
+  faceoff.classList.remove("hidden");
+  nextPair();
+};
+
+function nextPair(){
+  if(faceoffPool.length===1){
+    winnerName.textContent=faceoffPool[0];
+    faceoff.classList.add("hidden");
+    winner.classList.remove("hidden");
+    return;
+  }
+  pair=[faceoffPool.pop(),faceoffPool.pop()];
+  foA.textContent=pair[0];
+  foB.textContent=pair[1];
+}
+
+function pickFO(i){
+  faceoffPool.push(pair[i]);
+  nextPair();
+}
+
+backToReflection.onclick=()=>{
+  clearWinner();
+  faceoff.classList.add("hidden");
+  reflection.classList.remove("hidden");
+  renderReflection();
+};
+
+function renderArena(){
+  championName.textContent=champion;
+  challengerName.textContent=challenger;
+}
+
+function renderReflection(){
+  parkedList.innerHTML="";
+  parked.forEach(n=>{
+    const li=document.createElement("li");
+    li.innerHTML=`<strong>${n}</strong> — ${stats[n]} victoire(s)
+      <button class="secondary small">🔄 Ré‑inclure</button>`;
+    li.querySelector("button").onclick=()=>{
+      parked=parked.filter(x=>x!==n);
+      pool.push(n);
+      renderReflection();
+    };
+    parkedList.appendChild(li);
+  });
+
+  statsList.innerHTML="";
+  Object.entries(stats).filter(([_,v])=>v>0)
+    .sort((a,b)=>b[1]-a[1])
+    .forEach(([n,v])=>{
+      const li=document.createElement("li");
+      li.textContent=`${n} — ${v} victoire(s)`;
+      statsList.appendChild(li);
+    });
+}
+</script>
+
+</body>
+</html>
